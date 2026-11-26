@@ -12,7 +12,7 @@ BACKUP_FILE="${BACKUP_DIR}/${DB_NAME}_${TIMESTAMP}.sql.gz"
 
 mkdir -p "$BACKUP_DIR"
 echo "[$(date)] Starting MySQL backup for${DB_NAME}..."
-docker exec "$CONTAINER_NAME" mysqldump -u"$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" \vert{} gzip > "$BACKUP_FILE"
+docker exec "$CONTAINER_NAME" mysqldump -u"$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" | gzip > "$BACKUP_FILE"
 
 # Retain backups for 7 days
 find "$BACKUP_DIR" -type f -name "*.sql.gz" -mtime +7 -delete
