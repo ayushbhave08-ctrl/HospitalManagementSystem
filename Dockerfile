@@ -1,14 +1,11 @@
-FROM eclipse-temurin:17-jdk-alpine AS build
+FROM maven:3.9.9-eclipse-temurin-17-alpine AS build
 WORKDIR /app
-RUN apk add --no-cache curl && \
-    mkdir -p lib out && \
-    curl -sL https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-connector-j-8.4.0.jar -o lib/mysql-connector-j.jar
-COPY src ./src
-RUN find src -name "*.java" > sources.txt && \
-    javac -cp lib/mysql-connector-j.jar -d out @sources.txt
+COPY pom.xml .
+COPY src/main ./src/main
+RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=build /app/lib ./lib
-COPY --from=build /app/out ./out
-CMD ["java", "-cp", "out:lib/mysql-connector-j.jar", "Main"]
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

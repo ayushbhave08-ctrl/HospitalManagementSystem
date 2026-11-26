@@ -21,19 +21,18 @@ services:
   hms-app:
     build: .
     container_name: hms-java-app
-    stdin_open: true
-    tty: true
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
     depends_on:
       hms-mysql:
         condition: service_healthy
     env_file:
       - .env
     environment:
-      DB_HOST: hms-mysql
-      DB_PORT: 3306
-      DB_NAME: ${DB_NAME:-hospital_db}
-      DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:-root123}
+      SPRING_DATASOURCE_URL: jdbc:mysql://hms-mysql:3306/${DB_NAME:-hospital_db}?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root123}
 
 volumes:
   hms_mysql_data:
